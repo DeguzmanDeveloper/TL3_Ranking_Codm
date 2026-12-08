@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14120f">
+<title>TL³ RANKING | CODM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#14120f;
+  --panel:rgba(29, 25, 20, 0.86);
+  --panel2:rgba(38, 33, 26, 0.9);
+  --line:#3a3329;
+  --mustard:#c89d3c;
+  --mustard-soft:#dfb95a;
+  --brown-dark:#241e16;
+  --text:#efeae2;
+  --muted:#a89f91;
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Vazirmatn',Tahoma,Arial,sans-serif;
+  direction:rtl;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow-x:hidden;
+}
+
+/* Constellation / Connected Dots Background */
+#dots-canvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-1;
+  pointer-events:none;
+}
+
+/* Header */
+header{
+  text-align:center;
+  padding:36px 16px 28px;
+  background:linear-gradient(180deg, rgba(42, 35, 25, 0.92), rgba(20, 18, 15, 0.85));
+  border-bottom:1px solid var(--line);
+}
+header h1{
+  margin:0;
+  color:var(--mustard-soft);
+  font-size:clamp(24px, 4.5vw, 34px);
+  font-weight:700;
+  letter-spacing:1px;
+}
+header p{
+  margin:8px 0 0;
+  color:var(--muted);
+  font-size:12px;
+  letter-spacing:2px;
+}
+
+/* Navigation */
+nav{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:12px;
+  background:rgba(20, 18, 15, 0.9);
+  position:sticky;
+  top:0;
+  z-index:20;
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(8px);
+  direction:ltr;
+}
+.nav-btn{
+  font-family:'Vazirmatn',Tahoma,Arial,sans-serif;
+  font-weight:600;
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--line);
+  padding:9px 16px;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:13px;
+  transition:background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.nav-btn:hover{
+  border-color:var(--mustard);
+  color:var(--mustard-soft);
+}
+.nav-btn.active{
+  background:var(--mustard);
+  border-color:var(--mustard-soft);
+  color:#16130e;
+  font-weight:700;
+}
+
+/* Pages & Cards */
+.page{
+  display:none;
+  width:100%;
+  max-width:980px;
+  margin:24px auto;
+  padding:0 16px;
+  flex:1;
+}
+.page.active{
+  display:block;
+}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:16px;
+  box-shadow:0 8px 24px rgba(0, 0, 0, 0.28);
+}
+h2,h3{
+  color:var(--mustard-soft);
+  margin-top:0;
+  font-weight:700;
+}
+h2{font-size:18px}
+h3{font-size:16px}
+p,li{line-height:1.95}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.accent-text{
+  text-align:center;
+  color:var(--mustard-soft);
+  font-weight:700;
+  letter-spacing:1px;
+}
+hr{
+  border:0;
+  border-top:1px solid var(--line);
+  margin:18px 0;
+}
+
+.hero{
+  text-align:center;
+  padding:36px 20px;
+  background:linear-gradient(160deg, rgba(46, 38, 26, 0.9), rgba(26, 22, 17, 0.92));
+}
+.hero h2{font-size:clamp(21px, 3.8vw, 28px)}
+
+/* Slots */
+.slots{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));
+  gap:10px;
+}
+.slot{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:12px 14px;
+  min-width:0;
+}
+.slot b{
+  color:var(--mustard-soft);
+  font-size:14px;
+  white-space:nowrap;
+  direction:ltr;
+  background:rgba(200, 157, 60, 0.12);
+  padding:4px 8px;
+  border-radius:6px;
+}
+.slot-content{min-width:0;overflow-wrap:anywhere;line-height:1.6}
+.slot-content strong{display:block;color:var(--text);font-size:14px;direction:ltr;text-align:right}
+.slot-content a,.link{color:var(--mustard-soft);text-decoration:none;font-size:13px;direction:ltr;display:inline-block}
+.slot-content a:hover,.link:hover{text-decoration:underline}
+
+/* Notice */
+.notice{
+  background:rgba(43, 34, 21, 0.9);
+  border:1px solid rgba(200, 157, 60, 0.45);
+  padding:18px;
+  border-radius:12px;
+  text-align:center;
+}
+
+/* Table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:300px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mustard-soft);background:rgba(200, 157, 60, 0.08)}
+td:last-child{direction:ltr;text-align:center;color:var(--mustard-soft);font-weight:700;white-space:nowrap}
+
+/* Results */
+.results{display:grid;gap:8px;direction:ltr}
+.res{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:12px 15px;
+}
+.res-left{display:flex;align-items:center;gap:12px;min-width:0}
+.res-rank{
+  color:var(--mustard-soft);
+  font-weight:700;
+  font-size:13px;
+  background:rgba(200, 157, 60, 0.12);
+  padding:4px 9px;
+  border-radius:6px;
+}
+.rname{font-weight:600;font-size:14.5px;color:var(--text);overflow-wrap:anywhere}
+.rpt{
+  color:var(--mustard-soft);
+  font-weight:700;
+  font-size:13.5px;
+  white-space:nowrap;
+  background:rgba(20, 18, 15, 0.65);
+  border:1px solid var(--line);
+  padding:4px 11px;
+  border-radius:6px;
+}
+
+/* Points */
+.pt-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));
+  gap:10px;
+  margin-top:14px;
+}
+.pt{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:16px;
+  text-align:center;
+  direction:ltr;
+  font-size:15px;
+  color:var(--mustard-soft);
+  font-weight:700;
+}
+
+/* Footer */
+footer{
+  text-align:center;
+  color:var(--muted);
+  padding:26px 16px;
+  border-top:1px solid var(--line);
+  background:rgba(16, 14, 11, 0.92);
+  margin-top:32px;
+  font-size:13px;
+  line-height:1.9;
+}
+.signature{
+  margin:22px auto 0;
+  padding:16px 22px 14px;
+  max-width:360px;
+  border:1px solid rgba(200,157,60,.55);
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(200,157,60,.13),rgba(36,30,22,.55));
+  box-shadow:0 0 24px rgba(200,157,60,.10),inset 0 0 18px rgba(200,157,60,.04);
+  color:var(--muted);
+  direction:ltr;
+  letter-spacing:2px;
+  text-align:center;
+}
+.signature span{display:block;font-size:10px;letter-spacing:4px;text-transform:uppercase;margin-bottom:7px;color:var(--muted)}
+.signature strong{display:block;color:var(--mustard-soft);font-size:clamp(23px,4vw,31px);font-weight:700;letter-spacing:3px;text-shadow:0 0 16px rgba(223,185,90,.22)}
+.signature em{display:block;margin-top:6px;font-style:normal;font-size:9px;letter-spacing:3px;color:#c5a45d}
+@media(max-width:520px){.signature{max-width:100%;padding:14px 12px}.signature strong{font-size:25px}}
+
+ol{padding-right:24px}
+li{margin-bottom:8px}
+@media(max-width:520px){
+  nav{gap:6px;padding:10px}
+  .nav-btn{padding:8px 11px;font-size:12px}
+  .card{padding:16px}
+  .slots{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<canvas id="dots-canvas"></canvas>
+
+<header>
+  <h1>⚔️ TL³ RANKING CODM</h1>
+  <p>OFFICIAL MATCH RULES | SEASON RANKING</p>
+</header>
+
+<nav id="main-nav">
+  <button type="button" class="nav-btn active" data-page="home" onclick="switchPage('home')">🏠 HOME</button>
+  <button type="button" class="nav-btn" data-page="rules" onclick="switchPage('rules')">⚔️ RULES</button>
+  <button type="button" class="nav-btn" data-page="ranking" onclick="switchPage('ranking')">🏆 TEAM SLOTS</button>
+  <button type="button" class="nav-btn" data-page="result" onclick="switchPage('result')">📊 RESULTS</button>
+  <button type="button" class="nav-btn" data-page="points" onclick="switchPage('points')">💎 POINTS</button>
+</nav>
+
+<div id="home" class="page active">
+  <section class="card hero">
+    <h2>🏆 به رنکینگ رسمی TL³ خوش آمدید</h2>
+    <p>رقابتی برای اثبات قدرت، مهارت و هماهنگی تیمی.</p>
+    <h3>TL³ | ONLY THE STRONG SURVIVE</h3>
+  </section>
+  <section class="card">
+    <h2>📋 اطلاعات مسابقات</h2>
+    <ul>
+      <li>ظرفیت مسابقه: ۲۵ تیم</li>
+      <li>مرجع رسمی قوانین و مقررات: بخش RULES</li>
+      <li>امتیازدهی بر اساس رتبه نهایی و تعداد کیل انجام می‌شود.</li>
+      <li>جریمه تخلفات مطابق جدول جریمه‌ها اعمال خواهد شد.</li>
+    </ul>
+  </section>
+  <section class="notice">
+    <h2>🔴 قانون هماهنگی و احترام به مسابقه</h2>
+    <p>هرگونه خروج از مسابقه یا اسکی بدون هماهنگی قبلی با مدیریت، تخلف محسوب می‌شود.</p>
+    <p>به قوانین احترام بگذارید؛ نتیجه باید داخل زمین مشخص شود.</p>
+  </section>
+</div>
+
+<div id="rules" class="page">
+  <section class="card center">
+    <h2>⚔️ TL3_RANKING_CODM</h2>
+    <p class="muted" style="margin:0">OFFICIAL MATCH RULES</p>
+  </section>
+  <section class="card">
+    <h2>📌 بخش اول | مقررات رقابت</h2>
+    <ol>
+      <li>استفاده از هر سلاحی که در لیست ممنوعه قرار دارد، مشمول جریمه خواهد بود.</li>
+      <li>هرگونه توهین و فحاشی داخل مسابقه، در صورت ارائه مدرک معتبر، تخلف محسوب می‌شود.</li>
+      <li>تیمی که در زون کمپ کند و با این روش برنده مسابقه شود، امتیاز آن مچ به تیم دوم تعلق می‌گیرد.</li>
+      <li>بازیکن باید حداکثر تا ۲۰ ثانیه پس از ناک کردن حریف، فینیش را انجام دهد. تأخیر مشمول جریمه است. در صورت اثبات تمسخر یا بازی دادن حریف، کلن ۲۰ پوینت منفی دریافت می‌کند.</li>
+      <li>پس از بسته شدن قابلیت ریوایو، استفاده از خودروها ممنوع است. (اسنوبرد استثناست.)</li>
+      <li>کمپ گروهی و اسکوادی ممنوع است.</li>
+      <li>گرفتن کیل با هر نوع وسیله نقلیه ممنوع خواهد بود.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>📉 بخش دوم | جدول جریمه‌ها</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>نوع تخلف</th><th>جریمه</th></tr></thead>
+        <tbody>
+          <tr><td>استفاده از گان ممنوعه</td><td>25P-<br>بار دوم: کیک</td></tr>
+          <tr><td>فینیش ندادن</td><td>این سیزن 0</td></tr>
+          <tr><td>فحاشی</td><td>10P-</td></tr>
+          <tr><td>استفاده از ماشین در زون آخر</td><td>5P-</td></tr>
+          <tr><td>کیل با وسیله نقلیه</td><td>15P-</td></tr>
+          <tr><td>کمپ اسکوادی</td><td>30P-</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card">
+    <h2>🚫 بخش سوم | لیست تجهیزات غیرمجاز</h2>
+    <ul>
+      <li>تمامی شاتگان‌های رگباری (دراپ و دیفالت)</li>
+      <li>اسنایپرهای رگباری (دراپ و دیفالت)</li>
+      <li>تمامی SMGهای دراپ</li>
+      <li>تمام سلاح‌های دراپ سبز به‌جز BY و HOLGER</li>
+      <li>قابلیت‌ها و قدرت‌های ویژه مسابقه؛ از جمله UAV، برق و موارد مشابه</li>
+      <li>SMRS ،Thumper و FHJ</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2>🎮 بخش چهارم | کلاس‌های مجاز</h2>
+    <p class="accent-text">MEDIC | DEFENDER | NINJA | TRICKSTER | REWIND</p>
+  </section>
+  <section class="notice">
+    <h2>⚠️ اطلاعیه مدیریت مسابقات</h2>
+    <p>• هیچ‌گونه بخشش یا تخفیفی در جریمه‌های ثبت‌شده وجود نخواهد داشت.</p>
+    <p>• هر مورد غیرعادی یا رفتار مشکوک در جریان بازی باید همراه با مدرک به مدیریت گزارش شود.</p>
+    <p>• اجرای قوانین برای تمامی تیم‌ها یکسان است و هیچ تیمی از این مقررات مستثنی نیست.</p>
+  </section>
+</div>
+
+<div id="ranking" class="page">
+  <section class="card center">
+    <h2>🏆 TL³ OFFICIAL RANKING</h2>
+    <p style="margin:6px 0">⚔️ CAPACITY: 25 TEAMS</p>
+    <p class="muted" style="margin:0">فهرست تیم‌های ثبت‌شده مسابقه</p>
+  </section>
+  <section class="card">
+    <h2 class="center">━━━━━━ TEAM SLOTS ━━━━━━</h2>
+    <div class="slots" id="slots"></div>
+  </section>
+  <section class="card">
+    <h2 class="center">📜 RULES & CONDITIONS</h2>
+    <p>جهت اطلاع از قوانین، شرایط حضور و نحوه شرکت در مسابقات، به مدیریت پیام دهید.</p>
+    <hr>
+    <p>📢 OFFICIAL RANKING CHANNEL: <a class="link" href="https://rubika.ir/PV_ikhodeCRAZY" target="_blank" rel="noopener">@PV_ikhodeCRAZY</a></p>
+    <p>GP: <a class="link" href="https://rubika.ir/joing/BCADFHIII0YRPQXZPPUIYHLKJCXTNXTR" target="_blank" rel="noopener">ورود به گروه مسابقات</a></p>
+  </section>
+  <section class="notice">
+    <h3>⚔️ رقابت برای اثبات قدرت، مهارت و هماهنگی تیمی.</h3>
+    <h2>TL³ | ONLY THE STRONG SURVIVE</h2>
+  </section>
+</div>
+
+<div id="result" class="page">
+  <section class="card center">
+    <h2>📊 TL³ RANKING RESULTS</h2>
+    <p class="muted" style="margin:0">OFFICIAL RESULT TABLE</p>
+  </section>
+  <section class="card">
+    <h2 class="center">━━━━━━ RESULTS ━━━━━━</h2>
+    <div class="results" id="results"></div>
+  </section>
+</div>
+
+<div id="points" class="page">
+  <section class="card center">
+    <h2>💎 TL³ POINT SYSTEM</h2>
+    <p class="muted" style="margin:0">سیستم امتیازدهی رسمی مسابقات</p>
+  </section>
+  <section class="card">
+    <h2 class="center">━━━━━━ RANK POINTS ━━━━━━</h2>
+    <div class="pt-list">
+      <div class="pt">🥇 WIN ⇨ 30 P</div>
+      <div class="pt">🥈 SECOND ⇨ 20 P</div>
+      <div class="pt">🥉 THIRD ⇨ 10 P</div>
+      <div class="pt">EACH KILL ⇨ 5 P</div>
+    </div>
+  </section>
+  <section class="notice">
+    <h3>🔴 قانون هماهنگی و احترام به مسابقه</h3>
+    <p>هرگونه خروج از مسابقه یا اسکی بدون هماهنگی قبلی با مدیریت، تخلف محسوب می‌شود.</p>
+    <p>به قوانین احترام بگذارید؛ نتیجه باید داخل زمین مشخص شود.</p>
+  </section>
+</div>
+
+<footer>
+  TL³ RANKING CODM<br>
+  OFFICIAL MATCH RULES • ONLY THE STRONG SURVIVE
+  <div class="signature">
+    <span>DESIGNED & DEVELOPED BY</span>
+    <strong>DEGUZMAN</strong>
+    <em>WEB DESIGNER • DEVELOPER</em>
+  </div>
+</footer>
+
+<script>
+// Page Switcher (works via both click listener and inline call)
+function switchPage(targetId) {
+  const pages = document.querySelectorAll('.page');
+  const buttons = document.querySelectorAll('.nav-btn');
+
+  pages.forEach(page => {
+    page.classList.toggle('active', page.id === targetId);
+  });
+
+  buttons.forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-page') === targetId);
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      switchPage(btn.getAttribute('data-page'));
+    });
+  });
+});
+
+// Teams & Results
+const teams = [
+  ['ƬŁ³・family','PV_ikhodeCRAZY'],
+  ['ƬŁ³・E-Sport','PV_ikhodeCRAZY'],
+  ['Ƭ¹Ƭゝ','PA_STORM'],
+  ['EИ eSports','EN_Leader'],
+  ['TP','samir_TP_1819'],
+  ['YG FAMILI','ioWmahan'],
+  ['YG FAMILI²','ioWmahan'],
+  ['𝐐𝟔𝟗 𝐘𝐨𝐮𝐫 𝐟𝐚𝐭𝐡𝐞𝐫','itisaco'],
+  ['VxƬ・Famil','behradkharazi'],
+  ['IƦ・','Ami__________rm'],
+  ['ŁƜ・FAMILY','As8matqqdk'],
+  ['ŁƜ・FAMILY²','As8matqqdk'],
+  ['ċș7・','S2e0pe1h0r'],
+  ['OM6<FAMILY','Hosi91e89'],
+  ['B¹Y・','lDAriaking'],
+  ['De','Abas40908'],
+  ['DƦ • FaMiLy','iD_MoGHaDaS'],
+  ['EvR eSports','Gladiar_ASLI'],
+  ['EvR PAHLAVI','Gladiar_ASLI'],
+  ['USA E-Sport','amirali880100'],
+  ['DƦ • FaMiLy','iD_MoGHaDaS'],
+  ['Don','DonDeguzman_codm'],
+  ['Don','DonDeguzman_codm'],
+  ['LȺ • family','aliaaa_90'],
+  ['𝐐𝟔𝟗 𝐘𝐨𝐮𝐫 𝐟𝐚𝐭𝐡𝐞𝐫','itisaco']
+];
+
+// NIGHTLY SCORE UPDATE:
+// فقط امتیاز هر تیم را در جایگاه خودش تغییر بده.
+// ترتیب امتیازها دقیقاً مطابق ترتیب آرایه teams در بالاست.
+// مثال: const scores = [80, 45, 30, ...];
+const scores = [
+  520, // 01 - TL3 family
+  '',  // 02 - TL3 E-Sport (امتیاز جداگانه ثبت نشده)
+  '',  // 03 - T1T
+  375, // 04 - EN
+  405, // 05 - TP
+  895, // 06 - YG
+  50,  // 07 - YG2
+  555, // 08 - Q69
+  605, // 09 - VxT
+  '',  // 10 - IR
+  425, // 11 - LW
+  200, // 12 - LW2
+  65,  // 13 - Cs7
+  295, // 14 - OM6
+  '',  // 15 - B1Y
+  '',  // 16 - De
+  15,  // 17 - DR
+  615, // 18 - EvR
+  '',  // 19 - EvR Pahlavi (امتیاز جداگانه ثبت نشده)
+  '',  // 20 - USA E-Sport
+  '',  // 21 - DR (امتیاز جداگانه ثبت نشده)
+  700, // 22 - Don
+  135, // 23 - Don
+  235, // 24 - LA
+  ''   // 25 - Q69 (امتیاز جداگانه ثبت نشده)
+];
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+document.getElementById('slots').innerHTML = teams.map((team, i) => `
+  <div class="slot">
+    <b>${String(i + 1).padStart(2, '0')}</b>
+    <div class="slot-content">
+      <strong>${escapeHTML(team[0])}</strong>
+      <a href="https://rubika.ir/${encodeURIComponent(team[1])}" target="_blank" rel="noopener">@${escapeHTML(team[1])}</a>
+    </div>
+  </div>`).join('');
+
+function renderResults() {
+  const rankedTeams = teams
+    .map((team, originalIndex) => ({
+      team,
+      originalIndex,
+      points: scores[originalIndex] === '' || scores[originalIndex] == null
+        ? null
+        : Number(scores[originalIndex])
+    }))
+    .sort((a, b) => {
+      // امتیازهای ثبت‌شده بالاتر از خانه‌های خالی قرار می‌گیرند.
+      if (a.points === null && b.points !== null) return 1;
+      if (a.points !== null && b.points === null) return -1;
+      // امتیاز بیشتر بالاتر؛ در تساوی ترتیب اولیه حفظ می‌شود.
+      if (a.points !== b.points) return b.points - a.points;
+      return a.originalIndex - b.originalIndex;
+    });
+
+  document.getElementById('results').innerHTML = rankedTeams.map((entry, rankIndex) => `
+    <div class="res">
+      <div class="res-left">
+        <span class="res-rank">#${String(rankIndex + 1).padStart(2, '0')}</span>
+        <span class="rname">${escapeHTML(entry.team[0])}</span>
+      </div>
+      <span class="rpt">${entry.points === null || !Number.isFinite(entry.points) ? '—' : escapeHTML(entry.points + ' P')}</span>
+    </div>`).join('');
+}
+
+renderResults();
+
+// Connected Dots Background (reacts to mouse & touch proximity/distance)
+const canvas = document.getElementById('dots-canvas');
+const ctx = canvas.getContext('2d');
+let width = 0, height = 0, dots = [];
+const pointer = { x: null, y: null, radius: 150 };
+
+function setPointer(x, y) {
+  pointer.x = x;
+  pointer.y = y;
+}
+
+window.addEventListener('mousemove', e => setPointer(e.clientX, e.clientY));
+window.addEventListener('touchmove', e => {
+  if (e.touches && e.touches[0]) setPointer(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: true });
+window.addEventListener('touchstart', e => {
+  if (e.touches && e.touches[0]) setPointer(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: true });
+window.addEventListener('touchend', () => { pointer.x = null; pointer.y = null; });
+window.addEventListener('mouseleave', () => { pointer.x = null; pointer.y = null; });
+
+class Dot {
+  constructor() {
+    this.baseX = Math.random() * width;
+    this.baseY = Math.random() * height;
+    this.x = this.baseX;
+    this.y = this.baseY;
+    this.vx = (Math.random() - 0.5) * 0.45;
+    this.vy = (Math.random() - 0.5) * 0.45;
+    this.r = 2.2;
+  }
+  update() {
+    this.baseX += this.vx;
+    this.baseY += this.vy;
+
+    if (this.baseX < 0 || this.baseX > width) this.vx *= -1;
+    if (this.baseY < 0 || this.baseY > height) this.vy *= -1;
+
+    let targetX = this.baseX;
+    let targetY = this.baseY;
+
+    if (pointer.x !== null && pointer.y !== null) {
+      const dx = pointer.x - this.baseX;
+      const dy = pointer.y - this.baseY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < pointer.radius) {
+        // Pull gently toward pointer when close, then spring back as pointer moves away
+        const pull = (1 - dist / pointer.radius) * 26;
+        const angle = Math.atan2(dy, dx);
+        targetX = this.baseX + Math.cos(angle) * pull;
+        targetY = this.baseY + Math.sin(angle) * pull;
+      }
+    }
+
+    this.x += (targetX - this.x) * 0.12;
+    this.y += (targetY - this.y) * 0.12;
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(200, 157, 60, 0.55)';
+    ctx.fill();
+  }
+}
+
+function initDots() {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
+  const total = Math.min(70, Math.max(28, Math.floor((width * height) / 16000)));
+  dots = Array.from({ length: total }, () => new Dot());
+}
+
+function renderDots() {
+  ctx.clearRect(0, 0, width, height);
+
+  for (let i = 0; i < dots.length; i++) {
+    const a = dots[i];
+    a.update();
+    a.draw();
+
+    for (let j = i + 1; j < dots.length; j++) {
+      const b = dots[j];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dist < 120) {
+        const alpha = (1 - dist / 120) * 0.24;
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(180, 148, 82, ${alpha})`;
+        ctx.lineWidth = 1;
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
+
+    if (pointer.x !== null && pointer.y !== null) {
+      const pDist = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+      if (pDist < pointer.radius) {
+        const pAlpha = (1 - pDist / pointer.radius) * 0.45;
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(223, 185, 90, ${pAlpha})`;
+        ctx.lineWidth = 1.1;
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(pointer.x, pointer.y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  requestAnimationFrame(renderDots);
+}
+
+window.addEventListener('resize', initDots);
+initDots();
+renderDots();
+</script>
+</body>
+</html>
